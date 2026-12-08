@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Dashboard · Helix &amp; NeonCut</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f1115'/%3E%3Cpath d='M9 21V11m0 4h6m0 6v-6m0 0 5-4m-5 4 5 4' stroke='%2340c884' stroke-width='2' fill='none'/%3E%3C/svg%3E"
+    />
+  </head>
+  <body>
+    <div class="app" hidden id="app">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark">◧</span>
+          <div>
+            <h1>Panel Helix &amp; NeonCut</h1>
+            <p class="muted" id="topSubtitle">Cargando…</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <span class="live" id="liveDot" title="Actualización automática cada 10 s">●</span>
+          <button class="btn ghost" id="refreshBtn" type="button">Actualizar</button>
+          <button class="btn ghost" id="logoutBtn" type="button">Salir</button>
+        </div>
+      </header>
+
+      <section class="stats" id="stats"></section>
+
+      <nav class="tabs" role="tablist">
+        <button class="tab active" data-tab="activity" role="tab">Actividad</button>
+        <button class="tab" data-tab="notices" role="tab">Avisos</button>
+        <button class="tab" data-tab="installs" role="tab">Instalaciones</button>
+      </nav>
+
+      <main>
+        <section class="panel" id="tab-activity">
+          <div class="panel-head">
+            <h2>Eventos y errores en vivo</h2>
+            <div class="filters">
+              <select id="filterApp"><option value="">Todas las apps</option></select>
+              <select id="filterKind">
+                <option value="all">Todo</option>
+                <option value="event">Eventos</option>
+                <option value="error">Errores</option>
+              </select>
+              <input id="filterInstall" type="search" placeholder="Filtrar por installId" />
+            </div>
+          </div>
+          <div class="feed" id="feed"><p class="empty">Sin datos todavía.</p></div>
+        </section>
+
+        <section class="panel" id="tab-notices" hidden>
+          <div class="panel-head">
+            <h2>Nuevo aviso</h2>
+          </div>
+          <form class="notice-form" id="noticeForm">
+            <label class="field">
+              <span>Título</span>
+              <input name="title" maxlength="120" required placeholder="Mantenimiento programado" />
+            </label>
+            <label class="field">
+              <span>Mensaje</span>
+              <textarea name="body" rows="5" maxlength="4000" placeholder="Texto que verá el usuario en la app."></textarea>
+            </label>
+            <div class="row">
+              <label class="field">
+                <span>Nivel</span>
+                <select name="level">
+                  <option value="info">info</option>
+                  <option value="warning">warning</option>
+                  <option value="update">update</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Enlace (opcional, https)</span>
+                <input name="url" type="url" placeholder="https://…" pattern="https://.*" />
+              </label>
+            </div>
+            <div class="field">
+              <span>Destinatarios</span>
+              <div class="chips" id="targetChips"></div>
+              <input name="extraAppId" placeholder="Otro appId (p. ej. el de NeonCut)" />
+            </div>
+            <div class="row">
+              <label class="field">
+                <span>Versión mínima (opcional)</span>
+                <input name="minVersion" placeholder="1.2.0" />
+              </label>
+              <label class="field">
+                <span>Versión máxima (opcional)</span>
+                <input name="maxVersion" placeholder="1.9.9" />
+              </label>
+              <label class="field">
+                <span>Expira (opcional)</span>
+                <input name="expiresAt" type="datetime-local" />
+              </label>
+            </div>
+            <label class="field">
+              <span>IDs de instalación concretos (opcional, separados por coma)</span>
+              <input name="installIds" placeholder="uuid-1, uuid-2" />
+              <small class="hint">El hook actual no envía installId al pedir avisos: estos avisos solo llegan si el cliente añade <code>&amp;installId=</code>.</small>
+            </label>
+            <div class="form-actions">
+              <p class="form-status" id="formStatus" role="status"></p>
+              <button class="btn primary" type="submit">Publicar aviso</button>
+            </div>
+          </form>
+
+          <div class="panel-head spaced">
+            <h2>Avisos publicados</h2>
+          </div>
+          <div class="notice-list" id="noticeList"></div>
+        </section>
+
+        <section class="panel" id="tab-installs" hidden>
+          <div class="panel-head">
+            <h2>Instalaciones vistas</h2>
+            <p class="muted small">ID anónimo por instalación; sirve para dirigir avisos o seguir a un usuario concreto.</p>
+          </div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Install ID</th>
+                  <th>App</th>
+                  <th>Versión</th>
+                  <th>Eventos</th>
+                  <th>Errores</th>
+                  <th>Última vez</th>
+                </tr>
+              </thead>
+              <tbody id="installRows"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <span class="muted small">Escuchando <code>/events</code>, <code>/errors</code> y <code>/notices</code> · almacenamiento JSON local</span>
+      </footer>
+    </div>
+
+    <div class="login" id="login">
+      <form class="login-card" id="loginForm">
+        <span class="brand-mark big">◧</span>
+        <h1>Panel de administración</h1>
+        <p class="muted">Introduce la contraseña del panel (<code>ADMIN_PASSWORD</code>).</p>
+        <label class="field">
+          <span>Contraseña</span>
+          <input name="password" type="password" autocomplete="current-password" required autofocus />
+        </label>
+        <p class="form-status" id="loginStatus" role="status"></p>
+        <button class="btn primary wide" type="submit">Entrar</button>
+      </form>
+    </div>
+
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>

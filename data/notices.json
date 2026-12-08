@@ -1,0 +1,53 @@
+[
+  {
+    "id": "Y82f8i7w",
+    "title": "holaa",
+    "body": "xd",
+    "level": "info",
+    "url": null,
+    "appIds": [
+      "*"
+    ],
+    "installIds": [],
+    "minVersion": null,
+    "maxVersion": null,
+    "expiresAt": null,
+    "active": true,
+    "createdAt": 1796765378187,
+    "updatedAt": 1796765378187
+  },
+  {
+    "id": "X1GcP5-g",
+    "title": "prueva",
+    "body": "hola",
+    "level": "info",
+    "url": null,
+    "appIds": [
+      "*"
+    ],
+    "installIds": [],
+    "minVersion": null,
+    "maxVersion": null,
+    "expiresAt": null,
+    "active": true,
+    "createdAt": 1796762874629,
+    "updatedAt": 1796762874629
+  },
+  {
+    "id": "7nTdECbJ",
+    "title": "Conexión lista con el panel",
+    "body": "Prueba de aviso en vivo desde el servidor hacia Helix y NeonCut.",
+    "level": "info",
+    "url": null,
+    "appIds": [
+      "*"
+    ],
+    "installIds": [],
+    "minVersion": null,
+    "maxVersion": null,
+    "expiresAt": null,
+    "active": true,
+    "createdAt": 1796762696890,
+    "updatedAt": 1796762848895
+  }
+]
